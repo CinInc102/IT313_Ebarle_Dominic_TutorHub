@@ -27,6 +27,7 @@ export default function FilterChip({
       ]}
     >
       <Text
+        numberOfLines={1}
         style={[
           styles.label,
           selected && styles.selectedLabel,
@@ -40,11 +41,15 @@ export default function FilterChip({
 
 const styles = StyleSheet.create({
   chip: {
+    height: 40,
+    minWidth: 65,
     paddingHorizontal: 16,
-    paddingVertical: 9,
     borderRadius: 20,
     backgroundColor: '#E2E8F0',
     marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   selectedChip: {
     backgroundColor: '#2563EB',
@@ -53,6 +58,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: '#475569',
+    includeFontPadding: false,
   },
   selectedLabel: {
     color: '#FFFFFF',

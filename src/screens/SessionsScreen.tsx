@@ -8,11 +8,28 @@ import {
   View,
 } from 'react-native';
 
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 import FilterChip from '../components/FilterChip';
 import SessionCard from '../components/SessionCard';
 import StatusView from '../components/StatusView';
-import { sessions } from '../data/sessions';
+
+import { useFilterStore } from '../store/useFilterStore';
+import { useSessions } from '../hooks/useSessions';
+import { useSessionAvailability } from '../hooks/useSessionAvailability';
+
 import type { Category } from '../types/tutoring';
+import type {
+  MainTabParamList,
+  RootStackParamList,
+} from '../navigation/types';
+
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'Sessions'>,
+  NativeStackScreenProps<RootStackParamList>
+>;
 
 const categories: Array<Category | 'All'> = [
   'All',
@@ -23,11 +40,41 @@ const categories: Array<Category | 'All'> = [
   'Business',
 ];
 
-export default function SessionsScreen() {
-  const [selectedCategory, setSelectedCategory] =
-    useState<Category | 'All'>('All');
+export default function SessionsScreen({ navigation }: Props) {
+  const selectedCategory = useFilterStore(
+    (state) => state.selectedCategory,
+  );
+
+  const setSelectedCategory = useFilterStore(
+    (state) => state.setSelectedCategory,
+  );
 
   const [search, setSearch] = useState('');
+
+  const {
+    data: sessions = [],
+    isLoading: sessionsLoading,
+    isError: sessionsIsError,
+    error: sessionsError,
+    refetch: refetchSessions,
+  } = useSessions();
+
+  const {
+    data: availability = [],
+    isLoading: availabilityLoading,
+    isError: availabilityIsError,
+    error: availabilityError,
+    refetch: refetchAvailability,
+  } = useSessionAvailability();
+
+  const availabilityBySession = useMemo(() => {
+    return new Map(
+      availability.map((item) => [
+        item.session_id,
+        item.available_seats,
+      ]),
+    );
+  }, [availability]);
 
   const filteredSessions = useMemo(() => {
     return sessions.filter((session) => {
@@ -35,7 +82,7 @@ export default function SessionsScreen() {
         selectedCategory === 'All' ||
         session.category === selectedCategory;
 
-      const searchText = search.toLowerCase();
+      const searchText = search.toLowerCase().trim();
 
       const matchesSearch =
         session.subject.toLowerCase().includes(searchText) ||
@@ -43,7 +90,33 @@ export default function SessionsScreen() {
 
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, search]);
+  }, [sessions, selectedCategory, search]);
+
+  if (sessionsLoading || availabilityLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusView
+          type="loading"
+          message="Loading tutoring sessions..."
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (sessionsIsError || availabilityIsError) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusView
+          type="error"
+          message={
+            sessionsError?.message ||
+            availabilityError?.message ||
+            'Unable to load tutoring sessions.'
+          }
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -75,6 +148,7 @@ export default function SessionsScreen() {
           />
         )}
         style={styles.filters}
+        contentContainerStyle={styles.filterContent}
       />
 
       <Text style={styles.sectionTitle}>
@@ -87,8 +161,13 @@ export default function SessionsScreen() {
         renderItem={({ item }) => (
           <SessionCard
             session={item}
+            availableSeats={
+              availabilityBySession.get(item.id) ?? null
+            }
             onPress={() => {
-              console.log('Selected session:', item.id);
+              navigation.navigate('SessionDetails', {
+                sessionId: item.id,
+              });
             }}
           />
         )}
@@ -100,6 +179,18 @@ export default function SessionsScreen() {
           />
         }
       />
+
+      <Text
+        style={styles.refreshButton}
+        onPress={() => {
+          void Promise.all([
+            refetchSessions(),
+            refetchAvailability(),
+          ]);
+        }}
+      >
+        Refresh sessions
+      </Text>
     </SafeAreaView>
   );
 }
@@ -137,9 +228,14 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
   filters: {
+    height: 56,
+    flexGrow: 0,
+    marginBottom: 12,
+  },
+  filterContent: {
+    alignItems: 'center',
     paddingLeft: 20,
-    maxHeight: 45,
-    marginBottom: 16,
+    paddingRight: 20,
   },
   sectionTitle: {
     fontSize: 18,
@@ -151,5 +247,12 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 20,
     paddingBottom: 24,
+  },
+  refreshButton: {
+    color: '#2563EB',
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+    padding: 12,
   },
 });

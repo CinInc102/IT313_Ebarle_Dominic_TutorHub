@@ -1,27 +1,21 @@
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TutorSession } from '../types/tutoring';
 
 type SessionCardProps = {
   session: TutorSession;
+  availableSeats: number | null;
   onPress: () => void;
 };
 
 export default function SessionCard({
   session,
+  availableSeats,
   onPress,
 }: SessionCardProps) {
   return (
-    <Pressable
-      style={styles.card}
-      onPress={onPress}
-    >
+    <Pressable style={styles.card} onPress={onPress}>
       <View
         style={[
           styles.colorBar,
@@ -30,13 +24,9 @@ export default function SessionCard({
       />
 
       <View style={styles.content}>
-        <Text style={styles.category}>
-          {session.category}
-        </Text>
+        <Text style={styles.category}>{session.category}</Text>
 
-        <Text style={styles.subject}>
-          {session.subject}
-        </Text>
+        <Text style={styles.subject}>{session.subject}</Text>
 
         <Text style={styles.tutor}>
           Tutor: {session.tutor}
@@ -46,12 +36,19 @@ export default function SessionCard({
           {session.day} • {session.start_time}–{session.end_time}
         </Text>
 
-        <Text style={styles.room}>
-          {session.room}
-        </Text>
+        <Text style={styles.room}>{session.room}</Text>
 
-        <Text style={styles.seats}>
-          Available seats: {session.seats}
+        <Text
+          style={[
+            styles.seats,
+            availableSeats === 0 && styles.full,
+          ]}
+        >
+          {availableSeats === null
+            ? 'Availability unavailable'
+            : availableSeats > 0
+              ? `Available seats: ${availableSeats}`
+              : 'Fully booked'}
         </Text>
       </View>
     </Pressable>
@@ -76,24 +73,23 @@ const styles = StyleSheet.create({
   },
   category: {
     fontSize: 12,
-    fontWeight: '600',
     color: '#64748B',
-    marginBottom: 5,
+    marginBottom: 4,
   },
   subject: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#111827',
-    marginBottom: 5,
+    color: '#1E293B',
+    marginBottom: 4,
   },
   tutor: {
     fontSize: 14,
     color: '#475569',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   schedule: {
     fontSize: 14,
-    color: '#334155',
+    color: '#475569',
     marginBottom: 4,
   },
   room: {
@@ -103,7 +99,10 @@ const styles = StyleSheet.create({
   },
   seats: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: 'bold',
     color: '#2563EB',
+  },
+  full: {
+    color: '#DC2626',
   },
 });
