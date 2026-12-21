@@ -15,26 +15,19 @@ type FormFieldProps = TextInputProps & {
 export default function FormField({
   label,
   error,
-  style,
-  ...inputProps
+  ...textInputProps
 }: FormFieldProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
 
       <TextInput
-        style={[
-          styles.input,
-          error ? styles.inputError : undefined,
-          style,
-        ]}
-        placeholderTextColor="#94A3B8"
-        {...inputProps}
+        style={[styles.input, error ? styles.inputError : null]}
+        placeholderTextColor="#9CA3AF"
+        {...textInputProps}
       />
 
-      {error ? (
-        <Text style={styles.error}>{error}</Text>
-      ) : null}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -46,18 +39,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#334155',
-    marginBottom: 7,
+    color: '#1F2937',
+    marginBottom: 6,
   },
   input: {
-    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderColor: '#D1D5DB',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
     fontSize: 15,
     color: '#111827',
+    backgroundColor: '#FFFFFF',
   },
   inputError: {
     borderColor: '#DC2626',
