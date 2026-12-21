@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { hasConflict } from '../utils/hasConflict';
 import type { Booking, TutorSession } from '../types/tutoring';
 
 export type CreateBookingInput = {
@@ -6,20 +7,6 @@ export type CreateBookingInput = {
   student_id: string;
   topic: string;
 };
-
-function hasTimeConflict(
-  newSession: TutorSession,
-  existingSession: TutorSession,
-): boolean {
-  if (newSession.day !== existingSession.day) {
-    return false;
-  }
-
-  return (
-    newSession.start_time < existingSession.end_time &&
-    existingSession.start_time < newSession.end_time
-  );
-}
 
 export async function fetchBookings(): Promise<Booking[]> {
   const { data, error } = await supabase
@@ -46,7 +33,6 @@ export async function createBooking(
     throw new Error('You must be logged in to book a session.');
   }
 
-  // Get the selected tutoring session.
   const { data: newSessionData, error: sessionError } =
     await supabase
       .from('tutor_sessions')
@@ -60,7 +46,6 @@ export async function createBooking(
 
   const newSession = newSessionData as TutorSession;
 
-  // Get the student's existing bookings.
   const { data: existingBookings, error: bookingsError } =
     await supabase
       .from('bookings')
@@ -75,14 +60,10 @@ export async function createBooking(
     (booking) => booking.session_id,
   );
 
-  // Prevent duplicate bookings.
   if (bookedSessionIds.includes(input.session_id)) {
-    throw new Error(
-      'You have already booked this tutoring session.',
-    );
+    throw new Error('You have already booked this tutoring session.');
   }
 
-  // Check existing bookings for schedule conflicts.
   if (bookedSessionIds.length > 0) {
     const { data: existingSessions, error: existingSessionsError } =
       await supabase
@@ -97,7 +78,7 @@ export async function createBooking(
     const conflictingSession = (
       (existingSessions ?? []) as TutorSession[]
     ).find((existingSession) =>
-      hasTimeConflict(newSession, existingSession),
+      hasConflict(newSession, existingSession),
     );
 
     if (conflictingSession) {
@@ -107,7 +88,6 @@ export async function createBooking(
     }
   }
 
-  // Let PostgreSQL safely validate capacity and create the booking.
   const { data, error } = await supabase.rpc(
     'reserve_tutoring_session',
     {
