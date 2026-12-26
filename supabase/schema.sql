@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
-GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE
+ON public.profiles TO authenticated;
 
 DROP POLICY IF EXISTS "Users can view their own profile"
 ON public.profiles;
@@ -110,7 +111,7 @@ CREATE TABLE IF NOT EXISTS public.bookings (
 
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
 
-GRANT SELECT, INSERT, UPDATE, DELETE
+GRANT SELECT, UPDATE, DELETE
 ON public.bookings TO authenticated;
 
 GRANT USAGE, SELECT
@@ -123,14 +124,6 @@ CREATE POLICY "Users can view their own bookings"
 ON public.bookings
 FOR SELECT TO authenticated
 USING (auth.uid() = user_id);
-
-DROP POLICY IF EXISTS "Users can create their own bookings"
-ON public.bookings;
-
-CREATE POLICY "Users can create their own bookings"
-ON public.bookings
-FOR INSERT TO authenticated
-WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can update their own bookings"
 ON public.bookings;
