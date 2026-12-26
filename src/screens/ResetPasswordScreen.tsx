@@ -5,8 +5,10 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  Pressable,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import PrimaryButton from '../components/PrimaryButton';
@@ -21,6 +23,9 @@ type Props = NativeStackScreenProps<
 export default function ResetPasswordScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
+    useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleUpdatePassword = async () => {
@@ -77,27 +82,76 @@ export default function ResetPasswordScreen({ navigation }: Props) {
         </Text>
 
         <Text style={styles.label}>New Password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter new password"
-          placeholderTextColor="#94A3B8"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
+
+        <View style={styles.passwordInputWrapper}>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter new password"
+            placeholderTextColor="#94A3B8"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!isPasswordVisible}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <Pressable
+            onPress={() =>
+              setIsPasswordVisible((previous) => !previous)
+            }
+            style={styles.eyeButton}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isPasswordVisible ? 'Hide password' : 'Show password'
+            }
+          >
+            <Ionicons
+              name={
+                isPasswordVisible ? 'eye-off-outline' : 'eye-outline'
+              }
+              size={22}
+              color="#64748B"
+            />
+          </Pressable>
+        </View>
 
         <Text style={styles.label}>Confirm Password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Confirm new password"
-          placeholderTextColor="#94A3B8"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          secureTextEntry
-          autoCapitalize="none"
-        />
+
+        <View style={styles.passwordInputWrapper}>
+          <TextInput
+            style={styles.input}
+            placeholder="Confirm new password"
+            placeholderTextColor="#94A3B8"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secureTextEntry={!isConfirmPasswordVisible}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <Pressable
+            onPress={() =>
+              setIsConfirmPasswordVisible((previous) => !previous)
+            }
+            style={styles.eyeButton}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isConfirmPasswordVisible
+                ? 'Hide confirm password'
+                : 'Show confirm password'
+            }
+          >
+            <Ionicons
+              name={
+                isConfirmPasswordVisible
+                  ? 'eye-off-outline'
+                  : 'eye-outline'
+              }
+              size={22}
+              color="#64748B"
+            />
+          </Pressable>
+        </View>
 
         <PrimaryButton
           title="Update Password"
@@ -136,14 +190,23 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#334155',
   },
-  input: {
+  passwordInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 10,
+  },
+  input: {
+    flex: 1,
     paddingHorizontal: 15,
     paddingVertical: 14,
     fontSize: 15,
     color: '#111827',
+  },
+  eyeButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
 });
