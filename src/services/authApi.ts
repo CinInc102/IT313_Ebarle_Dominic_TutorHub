@@ -63,3 +63,17 @@ export async function getCurrentUser() {
 
   return data.user;
 }
+export async function requestPasswordReset(email: string) {
+  const { data, error } = await supabase.auth.resetPasswordForEmail(
+    email.trim(),
+    {
+      redirectTo: 'tutorhub://reset-password',
+    },
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+}

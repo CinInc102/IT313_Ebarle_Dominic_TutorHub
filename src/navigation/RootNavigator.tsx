@@ -1,6 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
+import ResetPasswordScreen from '../screens/ResetPasswordScreen';
 import AppTabs from './AppTabs';
 
 import SplashScreen from '../screens/SplashScreen';
@@ -33,7 +33,11 @@ export default function RootNavigator() {
         component={RegisterScreen}
         options={{ title: 'Create Account' }}
       />
-
+      <Stack.Screen
+        name="ResetPassword"
+        component={ResetPasswordScreen}
+        options={{ title: 'Reset Password' }}
+/>
       <Stack.Screen
         name="MainTabs"
         component={AppTabs}

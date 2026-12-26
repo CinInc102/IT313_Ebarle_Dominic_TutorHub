@@ -14,6 +14,7 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import PrimaryButton from '../components/PrimaryButton';
+import { requestPasswordReset } from '../services/authApi';
 import { useAuth } from '../context/AuthContext';
 import type { RootStackParamList } from '../navigation/types';
 
@@ -23,6 +24,7 @@ export default function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   const { signIn } = useAuth();
 
@@ -58,6 +60,36 @@ export default function LoginScreen({ navigation }: Props) {
       Alert.alert('Login Failed', message);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email.trim() || !email.includes('@')) {
+      Alert.alert(
+        'Email Required',
+        'Enter your registered email address first.',
+      );
+      return;
+    }
+
+    try {
+      setIsResetting(true);
+
+      await requestPasswordReset(email.trim());
+
+      Alert.alert(
+        'Check Your Email',
+        'If an account exists for this email, you will receive a password-reset link.',
+      );
+    } catch (error) {
+      Alert.alert(
+        'Request Failed',
+        error instanceof Error
+          ? error.message
+          : 'Unable to send the password-reset email.',
+      );
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -103,11 +135,21 @@ export default function LoginScreen({ navigation }: Props) {
               secureTextEntry
             />
 
+            <Pressable
+              style={styles.forgotPasswordButton}
+              onPress={handleForgotPassword}
+              disabled={isSubmitting || isResetting}
+            >
+              <Text style={styles.forgotPasswordText}>
+                {isResetting ? 'Sending...' : 'Forgot Password?'}
+              </Text>
+            </Pressable>
+
             <PrimaryButton
               title="Sign In"
               onPress={handleLogin}
               loading={isSubmitting}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isResetting}
             />
 
             <View style={styles.divider}>
@@ -119,7 +161,7 @@ export default function LoginScreen({ navigation }: Props) {
             <Pressable
               style={styles.guestButton}
               onPress={handleGuestAccess}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isResetting}
             >
               <Text style={styles.guestButtonText}>
                 Continue as Guest
@@ -133,7 +175,7 @@ export default function LoginScreen({ navigation }: Props) {
 
               <Pressable
                 onPress={() => navigation.navigate('Register')}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isResetting}
               >
                 <Text style={styles.registerLink}> Register</Text>
               </Pressable>
@@ -196,6 +238,15 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 15,
     color: '#111827',
+  },
+  forgotPasswordButton: {
+    alignSelf: 'flex-end',
+    paddingVertical: 6,
+  },
+  forgotPasswordText: {
+    color: '#2563EB',
+    fontSize: 13,
+    fontWeight: '700',
   },
   divider: {
     flexDirection: 'row',

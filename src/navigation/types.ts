@@ -10,6 +10,7 @@ export type RootStackParamList = {
   Splash: undefined;
   Login: undefined;
   Register: undefined;
+  ResetPassword: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   SessionDetails: {
     sessionId: number;
