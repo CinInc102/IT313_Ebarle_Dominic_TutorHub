@@ -13,8 +13,8 @@ export type RootStackParamList = {
   ResetPassword: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   SessionDetails: {
-    sessionId: number;
-  };
+  sessionId: number;
+};
   BookSession: {
     sessionId: number;
   };
