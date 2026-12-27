@@ -295,6 +295,16 @@ BEGIN
       'You must be logged in to book a session.';
   END IF;
 
+    -- Verify the submitted student ID belongs to the authenticated user.
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE user_id = v_user_id
+      AND student_id = p_student_id
+  ) THEN
+    RAISE EXCEPTION
+      'Student ID verification failed. Please check your profile.';
+  END IF;
   -- Serialize booking requests by user.
   PERFORM 1
   FROM auth.users
