@@ -7,8 +7,11 @@ import {
   Text,
   View,
   Pressable,
+  Image,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -26,12 +29,14 @@ export default function ProfileScreen() {
     navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
 
   const profile = useProfileStore((state) => state.profile);
+  const updateProfile = useProfileStore((state) => state.updateProfile);
   const resetProfile = useProfileStore((state) => state.resetProfile);
 
   const { user, signOut } = useAuth();
   const { data: serverProfile, isLoading, isError, error, refetch } = useProfile();
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isChoosingPhoto, setIsChoosingPhoto] = useState(false);
 
   const fullName =
     serverProfile?.full_name ||
@@ -53,15 +58,102 @@ export default function ProfileScreen() {
     user?.email ||
     profile.email;
 
+  const handleImageResult = (result: ImagePicker.ImagePickerResult) => {
+    if (result.canceled || !result.assets?.length) {
+      return;
+    }
+
+    updateProfile({ photoUri: result.assets[0].uri });
+  };
+
+  const handleGallery = async () => {
+    try {
+      setIsChoosingPhoto(true);
+
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          'Photo Access Required',
+          'Allow TutorHub to access your photos to select a profile picture.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Linking.openSettings() },
+          ],
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      handleImageResult(result);
+    } catch {
+      Alert.alert('Unable to Select Photo', 'Please try again.');
+    } finally {
+      setIsChoosingPhoto(false);
+    }
+  };
+
+  const handleCamera = async () => {
+    try {
+      setIsChoosingPhoto(true);
+
+      const permission =
+        await ImagePicker.requestCameraPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          'Camera Access Required',
+          'Allow TutorHub to use your camera to take a profile picture.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open Settings', onPress: () => Linking.openSettings() },
+          ],
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      handleImageResult(result);
+    } catch {
+      Alert.alert('Unable to Take Photo', 'Please try again.');
+    } finally {
+      setIsChoosingPhoto(false);
+    }
+  };
+
+  const choosePhoto = () => {
+    Alert.alert('Profile Picture', 'Choose how you want to add your photo.', [
+      { text: 'Choose from Gallery', onPress: handleGallery },
+      { text: 'Take a Photo', onPress: handleCamera },
+      ...(profile.photoUri
+        ? [{
+            text: 'Remove Photo',
+            style: 'destructive' as const,
+            onPress: () => updateProfile({ photoUri: null }),
+          }]
+        : []),
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
+
   const handleLogout = () => {
     Alert.alert(
       'Log Out',
       'Are you sure you want to log out of TutorHub?',
       [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
+        { text: 'Cancel', style: 'cancel' },
         {
           text: 'Log Out',
           style: 'destructive',
@@ -104,9 +196,32 @@ export default function ProfileScreen() {
         </Text>
 
         <View style={styles.profileCard}>
-          <View style={styles.avatar}>
-            <Ionicons name="person" size={38} color="#2563EB" />
-          </View>
+          <Pressable
+            style={styles.avatarContainer}
+            onPress={choosePhoto}
+            disabled={isChoosingPhoto}
+            accessibilityRole="button"
+            accessibilityLabel="Change profile picture"
+          >
+            {profile.photoUri ? (
+              <Image
+                source={{ uri: profile.photoUri }}
+                style={styles.avatarImage}
+              />
+            ) : (
+              <View style={styles.avatar}>
+                <Ionicons name="person" size={38} color="#2563EB" />
+              </View>
+            )}
+
+            <View style={styles.cameraBadge}>
+              <Ionicons name="camera" size={16} color="#FFFFFF" />
+            </View>
+          </Pressable>
+
+          <Text style={styles.photoHint}>
+            {isChoosingPhoto ? 'Opening camera...' : 'Tap photo to change'}
+          </Text>
 
           <Text style={styles.name}>{fullName}</Text>
           <Text style={styles.course}>
@@ -122,9 +237,7 @@ export default function ProfileScreen() {
 
         {user && isLoading ? (
           <View style={styles.notice}>
-            <Text style={styles.noticeText}>
-              Loading your profile...
-            </Text>
+            <Text style={styles.noticeText}>Loading your profile...</Text>
           </View>
         ) : null}
 
@@ -145,21 +258,13 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Account Information</Text>
 
         <View style={styles.infoCard}>
-          <InfoRow
-            icon="person-outline"
-            label="Full Name"
-            value={fullName}
-          />
+          <InfoRow icon="person-outline" label="Full Name" value={fullName} />
           <InfoRow
             icon="card-outline"
             label="Student ID"
             value={studentId || 'Not provided'}
           />
-          <InfoRow
-            icon="school-outline"
-            label="Course"
-            value={course}
-          />
+          <InfoRow icon="school-outline" label="Course" value={course} />
           <InfoRow
             icon="mail-outline"
             label="Email"
@@ -171,10 +276,7 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Account Settings</Text>
 
         <View style={styles.infoCard}>
-          <SettingRow
-            icon="notifications-outline"
-            label="Notifications"
-          />
+          <SettingRow icon="notifications-outline" label="Notifications" />
           <SettingRow
             icon="shield-checkmark-outline"
             label="Privacy and Security"
@@ -260,14 +362,40 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: 5,
+  },
   avatar: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     backgroundColor: '#DBEAFE',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+  },
+  avatarImage: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#2563EB',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoHint: {
+    fontSize: 12,
+    color: '#2563EB',
+    marginBottom: 12,
   },
   name: {
     fontSize: 20,

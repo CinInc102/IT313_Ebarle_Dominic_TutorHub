@@ -17,7 +17,15 @@
           "backgroundColor": "#F5F7FB"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TutorHub needs access to your photos so you can choose a profile picture.",
+          "cameraPermission": "TutorHub needs camera access so you can take a profile picture.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "ios": {
       "supportsTablet": true
