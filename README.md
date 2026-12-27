@@ -17,6 +17,7 @@ TutorHub allows students to explore available tutoring sessions, view session de
 - [State Management](#state-management)
 - [Database Design](#database-design)
 - [Booking Rules](#booking-rules)
+- [Session Reminders](#session-reminders)
 - [Installation and Setup](#installation-and-setup)
 - [Running the Application](#running-the-application)
 - [Testing](#testing)
@@ -63,7 +64,17 @@ The application uses Supabase for authentication and backend data management, wh
 - Manage profile information.
 - Log out of the application.
 
-### 5. User Interface
+### 5. Session Reminders
+- Schedule local notifications 30 minutes before a tutoring session.
+- Request notification permission before scheduling.
+- Prevent duplicate reminders for the same booking.
+- Replace previously scheduled reminders when a new one is created.
+- Cancel reminders and remove their saved records.
+- Refresh reminder status when the application returns to the foreground.
+- Keep reminder information in local persistent storage.
+- Reject reminders when a session starts within 30 minutes.
+
+### 6. User Interface
 - Reusable components.
 - Form validation.
 - Loading and error states.
@@ -146,6 +157,7 @@ TutorHub/
 │   │   ├── useBookings.ts
 │   │   ├── useProfile.ts
 │   │   ├── useSessionAvailability.ts
+        |-- useSessionReminders.ts
 │   │   └── useSessions.ts
 │   │
 │   ├── lib/
@@ -174,6 +186,7 @@ TutorHub/
 │   │   ├── availabilityApi.ts
 │   │   ├── bookingsApi.ts
 │   │   ├── profileApi.ts
+        |-- remindersApi.ts
 │   │   ├── sessionsApi.ts
 │   │   └── supabase.ts
 │   │
@@ -246,9 +259,11 @@ TutorHub uses different state management tools depending on the type of data.
 | React Context | Authentication state |
 | TanStack React Query | Server data, fetching, caching, and mutations |
 | Zustand | Filter and profile-related client state |
-| AsyncStorage | Persistent authentication storage |
+| AsyncStorage | Persistent authentication and reminder storage |
 
 React Query also invalidates session availability queries after successful booking mutations so that updated availability can be fetched.
+
+AsyncStorage is also used by the reminder service to persist scheduled notification identifiers locally. The reminder hook refreshes reminder status when the app returns to the foreground.
 
 ---
 
@@ -344,6 +359,38 @@ The database also validates booking conflicts through `reserve_tutoring_session(
 Two sessions conflict when they occur on the same day and their time intervals overlap.
 
 This provides an additional database-side validation rather than relying only on the application interface.
+
+---
+
+## Session Reminders
+
+TutorHub supports local notification reminders for booked tutoring sessions.
+
+### Reminder Behavior
+
+1. The student selects the reminder option for a booking.
+2. The application requests notification permission.
+3. A local notification is scheduled for 30 minutes before the next occurrence of the session.
+4. The notification identifier is saved locally using AsyncStorage.
+5. Existing reminders for the same booking are replaced to prevent duplicates.
+6. The application checks scheduled notifications and refreshes reminder status when it returns to the foreground.
+
+### Reminder Restrictions
+
+- Notification permission must be granted.
+- A reminder cannot be scheduled when the session starts within 30 minutes.
+- Only one saved reminder is maintained per booking.
+- A reminder can be cancelled from the My Bookings screen.
+
+### Implementation Files
+
+| File | Responsibility |
+|---|---|
+| `src/services/remindersApi.ts` | Schedule, replace, retrieve, and cancel reminders |
+| `src/hooks/useSessionReminders.ts` | Manage reminder state and refresh behavior |
+| `src/screens/MyBookingsScreen.tsx` | Display reminder controls |
+
+Reminders are local device notifications. Their delivery depends on device notification permissions and operating-system behavior.
 
 ---
 
@@ -465,13 +512,14 @@ npx expo install --check
 | Test Category | Test Files |
 |---|---:|
 | Components | 3 |
-| Screens | 3 |
-| Utilities | 2 |
-| Total | 8 |
+| Screens | 4 |
+| Unit Tests | 3 |
+| Utilities | 1 |
+| Total | 11 |
 
 **Latest verified result:**
-- 8 test suites passed.
-- 31 tests passed.
+- 11 test suites passed.
+- 44 tests passed.
 - TypeScript compilation check passed.
 
 ---

@@ -25,7 +25,14 @@
           "cameraPermission": "TutorHub needs camera access so you can take a profile picture.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TutorHub uses your location to verify that you are near the tutoring room when checking in."
+        }
+      ],
+      "expo-notifications"
     ],
     "ios": {
       "supportsTablet": true

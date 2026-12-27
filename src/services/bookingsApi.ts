@@ -103,3 +103,30 @@ export async function createBooking(
 
   return data as Booking;
 }
+
+export async function checkInBooking(bookingId: number): Promise<Booking> {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error('You must be logged in to check in.');
+  }
+
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({ checked_in: true })
+    .eq('id', bookingId)
+    .eq('user_id', user.id)
+    .select('*')
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      error?.message ?? 'Unable to check in to this booking.',
+    );
+  }
+
+  return data as Booking;
+}
