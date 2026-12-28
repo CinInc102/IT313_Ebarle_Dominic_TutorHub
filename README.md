@@ -513,10 +513,16 @@ npx expo install --check
 |---|---:|
 | Components | 3 |
 | Screens | 4 |
-| Unit Tests | 3 |
+| Unit Tests | 5 |
 | Utilities | 1 |
-| Total | 11 |
+| **Total** | **13** |
 
+### Latest Verified Results
+
+- 13 test suites passed.
+- 76 tests passed.
+- 0 failed tests.
+- TypeScript compilation check passed using `npx tsc --noEmit`.
 **Latest verified result:**
 - 11 test suites passed.
 - 44 tests passed.
@@ -553,6 +559,22 @@ eas build --platform android --profile production
 Build links should be added here after publishing:
 
 **Android Build:** The APK download link will be added after the EAS build is published.
+
+## Android APK Download
+
+The latest TutorHub Android APK was successfully built using Expo Application Services (EAS).
+
+- **Platform:** Android
+- **Build Profile:** Preview
+- **Distribution:** Internal
+- **Version:** 1.0.0
+- **Expo SDK:** 58
+- **Build Status:** Finished
+
+**[Download TutorHub APK](https://expo.dev/artifacts/eas/0ecBNFZJKHlZJbBglSZNO9hzzPo03NLwWOrUCIdq4sw.apk)**
+
+**[View EAS Build Details](https://expo.dev/accounts/nic_inc/projects/TutorHub/builds/ebf9ef0e-bffd-430e-b3fc-117dfd4a4276)**
+
 
 ---
 
