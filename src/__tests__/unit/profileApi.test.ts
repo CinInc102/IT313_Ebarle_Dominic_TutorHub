@@ -1,4 +1,4 @@
-import { supabase } from '../../services/supabase';
+﻿import { supabase } from '../../services/supabase';
 
 import {
   fetchMyProfile,
@@ -131,4 +131,54 @@ describe('profileApi', () => {
 
     expect(mockFrom).not.toHaveBeenCalled();
   });
+
+  it('throws an error when profile retrieval fails', async () => {
+    queryBuilder.single.mockResolvedValue({
+      data: null,
+      error: { message: 'Profile retrieval failed' },
+    });
+
+    await expect(fetchMyProfile()).rejects.toThrow(
+      'Profile retrieval failed',
+    );
+  });
+
+  it('throws an error when profile creation fails', async () => {
+    queryBuilder.single.mockResolvedValue({
+      data: null,
+      error: { message: 'Profile creation failed' },
+    });
+
+    const { user_id, ...profileData } = mockProfile;
+
+    await expect(createMyProfile(profileData)).rejects.toThrow(
+      'Profile creation failed',
+    );
+  });
+
+  it('throws an error when profile update fails', async () => {
+    queryBuilder.single.mockResolvedValue({
+      data: null,
+      error: { message: 'Profile update failed' },
+    });
+
+    await expect(
+      updateMyProfile({ full_name: 'Updated Student' }),
+    ).rejects.toThrow('Profile update failed');
+  });
+
+  it('rejects profile retrieval when authentication lookup fails', async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: null },
+      error: { message: 'Authentication failed' },
+    });
+
+    await expect(fetchMyProfile()).rejects.toThrow(
+      'You must be logged in to view your profile.',
+    );
+
+    expect(mockFrom).not.toHaveBeenCalled();
+  });
 });
+
+
