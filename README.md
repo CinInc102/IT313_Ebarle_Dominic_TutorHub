@@ -407,7 +407,7 @@ Reminders are local device notifications. Their delivery depends on device notif
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/CinInc102/TutorHub.git
 ```
 
 ### 2. Enter the project directory
@@ -552,7 +552,7 @@ eas build --platform android --profile production
 
 Build links should be added here after publishing:
 
-**Android Preview APK:** ADD YOUR EAS BUILD LINK HERE.
+**Android Build:** The APK download link will be added after the EAS build is published.
 
 ---
 
